@@ -1,0 +1,658 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Capa Baja · Impresoras 3D multicolor</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect x='6' y='6' width='52' height='52' rx='12' fill='%23E0563B'/><path d='M16 22h32M20 32h24M24 42h16' stroke='white' stroke-width='6' stroke-linecap='round'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F1EFEC; --surface:#FFFFFF; --surface-2:#F7F5F2; --ink:#1B1814; --muted:#6B645B; --line:#E0DBD3;
+  --navy:#1E1A17; --navy-2:#2B2520; --on-navy:#F3EEE8; --on-navy-muted:#B3A99C;
+  --accent:#E0563B; --accent-2:#FCE6DF; --drop:#0B8A5A; --drop-2:#DCF4EA; --hot:#C2410C; --hot-2:#FCE8DE;
+  --fav:#C98F00; --fav-2:#FFF3D1; --key:#FFFEFC; --key-edge:#CFC6BA;
+  --shadow:0 1px 2px rgba(27,24,20,.06),0 8px 24px rgba(27,24,20,.06);
+  --display:"Bricolage Grotesque","Segoe UI",system-ui,sans-serif; --body:"Manrope","Segoe UI",system-ui,sans-serif;
+}
+[data-theme="dark"]{
+  --bg:#14110F; --surface:#1E1A17; --surface-2:#26211D; --ink:#F0EBE5; --muted:#A79D91; --line:#352E28;
+  --navy:#211C18; --navy-2:#2E2722; --accent:#FF7A5C; --accent-2:#3E241D; --drop:#3DCB93; --drop-2:#153A2C;
+  --hot:#FF8B62; --hot-2:#43261B; --fav:#F2C14E; --fav-2:#3A3019; --key:#2A2420; --key-edge:#0C0A09;
+  --shadow:0 1px 2px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.25);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit}
+a{color:inherit}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.container{max-width:1320px;margin:0 auto;padding:0 24px}
+
+.topbar{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 84%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
+.topbar .container{display:flex;align-items:center;gap:14px;height:64px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none}
+.brand-mark{width:34px;height:34px;border-radius:9px;background:var(--accent);display:grid;place-items:center;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 55%,#000)}
+.brand-name{font:800 20px/1 var(--display);letter-spacing:-.02em}
+.live{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);background:var(--surface);border:1px solid var(--line);padding:5px 11px;border-radius:999px;white-space:nowrap}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--drop);animation:beat 2s infinite}
+.live.busy i{background:var(--fav);animation-duration:.9s}
+.live.down i{background:var(--hot);animation:none}
+@keyframes beat{70%{box-shadow:0 0 0 7px transparent}0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--drop) 60%,transparent)}}
+.spacer{flex:1}
+.icon-btn{width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--surface);display:grid;place-items:center;cursor:pointer;position:relative}
+.icon-btn:hover{border-color:var(--accent)}
+.badge{position:absolute;top:-5px;right:-5px;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--hot);color:#fff;font-size:11px;font-weight:800;display:none;place-items:center}
+.btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);padding:9px 14px;border-radius:10px;cursor:pointer;font-weight:700;text-decoration:none;white-space:nowrap}
+.btn:hover{border-color:var(--accent)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--accent) 55%,#000)}
+.btn.primary:active{transform:translateY(2px);box-shadow:0 1px 0 color-mix(in srgb,var(--accent) 55%,#000)}
+.btn.ghost{background:transparent}
+.btn.sm{padding:6px 11px;font-size:13px}
+.btn[disabled]{opacity:.55;cursor:default}
+
+.hero{margin-top:24px;background:var(--navy);color:var(--on-navy);border-radius:20px;padding:28px 30px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;right:-40px;top:0;bottom:0;width:340px;opacity:.5;
+  background:repeating-linear-gradient(0deg,var(--navy-2) 0 9px,transparent 9px 18px)}
+.hero > *{position:relative}
+.hero-top{display:flex;justify-content:space-between;gap:24px;flex-wrap:wrap;align-items:flex-end}
+.hero h1{font:800 clamp(26px,3.4vw,40px)/1.05 var(--display);letter-spacing:-.025em;margin:0 0 8px;max-width:20ch}
+.hero p{color:var(--on-navy-muted);margin:0;max-width:56ch}
+.evento{font-size:14px;color:var(--on-navy-muted);text-align:right}
+.evento b{display:block;font:800 28px/1.1 var(--display);color:var(--on-navy)}
+.hero-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:rgba(255,255,255,.08);border-radius:14px;overflow:hidden;margin-top:22px}
+.hs{background:var(--navy);padding:13px 18px}
+.hs strong{display:block;font:700 24px/1.1 var(--display)}
+.hs small{color:var(--on-navy-muted);font-size:13px}
+.hs.good strong{color:#5BE0A6}
+.phase{display:none;align-items:center;gap:10px;font-size:13px;color:var(--on-navy-muted);margin-top:14px}
+.phase .bar{width:200px;height:4px;border-radius:2px;background:rgba(255,255,255,.12);overflow:hidden}
+.phase .bar::before{content:"";display:block;height:100%;width:35%;background:var(--accent);animation:slide 1.2s infinite ease-in-out}
+@keyframes slide{from{transform:translateX(-100%)}to{transform:translateX(300%)}}
+.banner{padding:12px 16px;border-radius:12px;margin-top:16px;display:none;font-weight:600}
+.banner.warn{background:var(--hot-2);color:var(--hot)}
+.banner.info{background:var(--accent-2);color:var(--ink)}
+.banner .btn{margin-left:8px}
+
+.section{margin-top:32px}
+.sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:14px;flex-wrap:wrap}
+.sec-head h2{font:700 22px/1.2 var(--display);margin:0}
+.sec-head p{margin:0;color:var(--muted);font-size:14px}
+
+/* tarjetas de modelo: carretes de filamento */
+.models{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.model{background:var(--key);border:1px solid var(--line);border-radius:16px;padding:16px;cursor:pointer;box-shadow:0 6px 0 var(--key-edge);transition:transform .08s,box-shadow .08s;text-align:left;display:flex;flex-direction:column;gap:6px}
+.model:hover{border-color:var(--accent)}
+.model:active{transform:translateY(5px);box-shadow:0 1px 0 var(--key-edge)}
+.model[aria-pressed="true"]{border-color:var(--accent);box-shadow:0 6px 0 color-mix(in srgb,var(--accent) 45%,var(--key-edge))}
+.model .mn{font:700 15px/1.25 var(--display)}
+.model .mp{font:800 26px/1.1 var(--display)}
+.model .mp.none{font-size:16px;color:var(--muted);font-weight:600}
+.model .ms{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.model .row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{display:inline-flex;align-items:center;gap:5px;padding:3px 8px;border-radius:7px;font-size:12px;font-weight:800;white-space:nowrap}
+.tag.good{background:var(--drop-2);color:var(--drop)}
+.tag.top{background:var(--drop);color:#fff}
+.tag.hot{background:var(--hot-2);color:var(--hot)}
+.tag.normal{background:var(--surface-2);color:var(--muted)}
+.tag.ml{background:#FFF1B8;color:#5C4A00}
+.tag.st{background:var(--accent-2);color:var(--accent)}
+[data-theme="dark"] .tag.ml{background:#3A3416;color:#F5DD6B}
+
+.split{display:grid;grid-template-columns:1fr;gap:28px}
+.split > div:last-child{order:-1}
+.feed{max-height:260px!important}
+td .msub{white-space:nowrap}
+.feed{background:var(--surface);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);max-height:420px;overflow-y:auto}
+.feed-item{display:flex;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line);cursor:pointer}
+.feed-item:last-child{border-bottom:0}
+.feed-item:hover{background:var(--surface-2)}
+.feed-dot{flex:0 0 30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--drop-2);color:var(--drop);font-weight:800}
+.feed-item b{display:block;font-size:13.5px}
+.feed-item span{font-size:12.5px;color:var(--muted);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.feed-item time{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-bottom:12px}
+.seg{display:inline-flex;background:var(--surface);border:1px solid var(--line);border-radius:11px;padding:3px}
+.seg button{border:0;background:none;padding:7px 12px;border-radius:8px;cursor:pointer;font-weight:700;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--ink);color:var(--surface)}
+.search{flex:1 1 220px;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+label.chk{display:flex;gap:7px;align-items:center;font-size:14px;color:var(--muted);cursor:pointer}
+select{padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+
+.tablebox{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow-x:auto;box-shadow:var(--shadow)}
+table{width:100%;border-collapse:collapse;min-width:900px}
+th{font-size:12.5px;font-weight:700;color:var(--muted);text-align:left;padding:12px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+td{padding:10px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+tr:last-child td{border-bottom:0}
+tbody tr{cursor:pointer}
+tbody tr:hover{background:var(--surface-2)}
+tr.isfav td:first-child{box-shadow:inset 3px 0 0 var(--fav)}
+tr.off{opacity:.5}
+.num{text-align:right;white-space:nowrap}
+.prod{display:flex;align-items:center;gap:12px}
+.pimg{flex:0 0 46px;height:46px;border-radius:10px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden}
+.pimg img{max-width:42px;max-height:42px;object-fit:contain;mix-blend-mode:multiply}
+[data-theme="dark"] .pimg img,[data-theme="dark"] .dimg img{mix-blend-mode:normal}
+.ph{color:var(--muted);opacity:.6}
+.pname{font-weight:700;line-height:1.3;max-width:420px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.pmeta{font-size:12.5px;color:var(--muted)}
+.star{border:0;background:none;cursor:pointer;font-size:21px;line-height:1;color:var(--line);padding:2px}
+.star.on{color:var(--fav)}
+.price{font:800 16px var(--display)}
+.delta{font-weight:800;font-size:13.5px}
+.delta.d{color:var(--drop)}.delta.u{color:var(--hot)}.delta.z{color:var(--muted)}
+.sub{font-size:12px;color:var(--muted)}
+.empty{color:var(--muted);padding:26px;text-align:center;border:1px dashed var(--line);border-radius:14px;background:var(--surface)}
+
+.scrim{position:fixed;inset:0;background:rgba(14,10,8,.35);opacity:0;pointer-events:none;transition:opacity .2s;z-index:40}
+.scrim.on{opacity:1;pointer-events:auto}
+.drawer{position:fixed;inset:0 0 0 auto;width:min(600px,100%);background:var(--surface);border-left:1px solid var(--line);transform:translateX(105%);transition:transform .25s cubic-bezier(.2,.8,.2,1);overflow-y:auto;z-index:50}
+.drawer.open{transform:none}
+.dhead{display:grid;grid-template-columns:140px 1fr;gap:18px;padding:24px;border-bottom:1px solid var(--line)}
+.dimg{height:140px;border-radius:14px;background:var(--surface-2);display:grid;place-items:center;overflow:hidden}
+.dimg img{max-width:90%;max-height:130px;object-fit:contain;mix-blend-mode:multiply}
+.drawer h3{font:800 20px/1.25 var(--display);margin:4px 0 10px}
+.dclose{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--surface);cursor:pointer;font-size:20px}
+.dbody{padding:4px 24px 32px}
+.dbody h4{font:700 16px var(--display);margin:24px 0 10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:16px 0}
+.stat{border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.stat span{display:block;font-size:12px;color:var(--muted)}
+.stat b{font:800 17px var(--display)}
+.note{font-size:13px;color:var(--muted)}
+.chartwrap{position:relative}
+.chartwrap svg{display:block;cursor:crosshair}
+.chart text{fill:var(--muted);font-size:11px;font-family:var(--body)}
+.tip{position:absolute;pointer-events:none;background:var(--ink);color:var(--surface);border-radius:10px;padding:8px 11px;font-size:12.5px;white-space:nowrap;box-shadow:var(--shadow);opacity:0;transform:translate(-50%,calc(-100% - 12px));z-index:3}
+.tip.on{opacity:1}
+.tip b{display:block;font:800 16px var(--display)}
+
+dialog{border:1px solid var(--line);border-radius:18px;background:var(--surface);color:var(--ink);padding:26px;width:min(680px,95vw);box-shadow:0 30px 80px rgba(0,0,0,.3);max-height:90vh}
+dialog::backdrop{background:rgba(14,10,8,.5)}
+dialog h3{font:800 22px var(--display);margin:0 0 4px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 16px;margin:16px 0}
+.grid label{display:flex;flex-direction:column;gap:5px;font-size:13px;color:var(--muted);font-weight:600}
+.grid input,.grid select,.grid textarea{padding:9px 11px;border:1px solid var(--line);border-radius:9px;background:var(--surface-2)}
+.full{grid-column:1/-1}
+.row-end{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;align-items:center}
+.tabs{display:flex;gap:4px;border-bottom:1px solid var(--line);margin:14px 0 4px}
+.tabs button{border:0;background:none;padding:9px 12px;cursor:pointer;font-weight:700;color:var(--muted);border-bottom:2px solid transparent}
+.tabs button[aria-selected="true"]{color:var(--ink);border-color:var(--accent)}
+.pane{display:none}.pane.on{display:block}
+.mrow{border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:10px;display:grid;grid-template-columns:1.3fr 1.3fr 1fr 1fr auto;gap:8px;align-items:end}
+.mrow label{display:flex;flex-direction:column;gap:4px;font-size:12px;color:var(--muted);font-weight:600}
+.mrow input{padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface-2);min-width:0}
+.mrow .wide{grid-column:1/3}
+.steps{margin:10px 0 0;padding-left:20px;font-size:14px}
+.steps li{margin-bottom:10px}
+.steps code{background:var(--surface-2);border:1px solid var(--line);padding:1px 6px;border-radius:6px;font-size:12.5px}
+.result{margin-top:10px;font-size:14px;padding:10px 12px;border-radius:10px;display:none}
+.result.ok{display:block;background:var(--drop-2);color:var(--drop)}
+.result.err{display:block;background:var(--hot-2);color:var(--hot)}
+
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);opacity:0;background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:12px;transition:.22s;pointer-events:none;z-index:60;font-weight:600}
+.toast.show{opacity:1;transform:translateX(-50%)}
+footer{margin:50px 0 30px;color:var(--muted);font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:1040px){.split{grid-template-columns:1fr}}
+@media (max-width:720px){.container{padding:0 14px}.live .t{display:none}.hero-stats{grid-template-columns:1fr 1fr}.grid,.stats{grid-template-columns:1fr 1fr}.dhead{grid-template-columns:1fr}.mrow{grid-template-columns:1fr 1fr}.mrow .wide{grid-column:1/-1}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="container">
+  <a class="brand" href="#" aria-label="Capa Baja">
+    <span class="brand-mark"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"><path d="M4 7h16M6 12h12M9 17h6"/></svg></span>
+    <span class="brand-name">Capa Baja</span>
+  </a>
+  <span class="live" id="live"><i></i><span class="t">Conectando…</span></span>
+  <span class="spacer"></span>
+  <button class="btn" id="bLink">+ Agregar link</button>
+  <button class="btn primary" id="bRevisar">Revisar ahora</button>
+  <button class="icon-btn" id="bAvisos" title="Avisos del navegador" aria-label="Avisos del navegador">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 8a6 6 0 1 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/></svg><span class="badge" id="badge"></span></button>
+  <button class="icon-btn" id="bTema" title="Cambiar tema" aria-label="Cambiar tema"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 13A9 9 0 1 1 11 3a7 7 0 0 0 10 10z"/></svg></button>
+  <button class="icon-btn" id="bAjustes" title="Ajustes" aria-label="Ajustes"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/></svg></button>
+</div></div>
+
+<main class="container">
+  <section class="hero">
+    <div class="hero-top">
+      <div>
+        <h1>Impresoras 3D multicolor al mejor precio</h1>
+        <p>Mercado Libre (vendedores en Chile, producto nuevo) y las tiendas que agregues. Cada precio se confirma en su ficha antes de avisarte.</p>
+      </div>
+      <div class="evento" id="evento"></div>
+    </div>
+    <div class="phase" id="phase"><span id="phaseText"></span><span class="bar"></span></div>
+    <div class="hero-stats">
+      <div class="hs"><strong id="stPub">–</strong><small>publicaciones vigentes</small></div>
+      <div class="hs"><strong id="stMod">–</strong><small>modelos con precio</small></div>
+      <div class="hs good"><strong id="stMin">–</strong><small>modelos en su mínimo visto</small></div>
+      <div class="hs"><strong id="stAl">–</strong><small>alertas enviadas</small></div>
+    </div>
+  </section>
+  <div class="banner" id="banner"></div>
+
+  <section class="section">
+    <div class="sec-head"><h2>Mejor precio por modelo</h2><p>Toca un modelo para ver solo sus publicaciones</p></div>
+    <div class="models" id="models"></div>
+  </section>
+
+  <section class="section split">
+    <div>
+      <div class="sec-head"><h2>Publicaciones</h2><p id="cuenta"></p></div>
+      <div class="toolbar">
+        <div class="seg" id="fuente">
+          <button type="button" data-f="todas" aria-pressed="true">Todas</button>
+          <button type="button" data-f="Mercado Libre" aria-pressed="false">Mercado Libre</button>
+          <button type="button" data-f="Tienda" aria-pressed="false">Mis links</button>
+          <button type="button" data-f="fav" aria-pressed="false">★ Favoritas</button>
+        </div>
+        <input class="search" id="q" type="search" placeholder="Filtrar por título o vendedor…">
+      </div>
+      <div class="toolbar">
+        <label class="chk"><input type="checkbox" id="verOff"> Mostrar sin stock / descartadas</label>
+        <label class="chk"><input type="checkbox" id="verOcultas"> Mostrar ocultas</label>
+        <span class="spacer"></span>
+        <select id="orden" aria-label="Ordenar"><option value="precio">Menor precio primero</option><option value="baja">Mayor baja primero</option><option value="modelo">Por modelo</option></select>
+      </div>
+      <div id="lista"></div>
+    </div>
+    <div>
+      <div class="sec-head"><h2>Actividad</h2><p id="feedCount"></p></div>
+      <div class="feed" id="feed"></div>
+    </div>
+  </section>
+
+  <footer><span>Capa Baja · datos de Mercado Libre y de las tiendas que agregues · uso personal</span><span id="footInfo"></span></footer>
+</main>
+
+<div class="scrim" id="scrim"></div>
+<aside class="drawer" id="drawer" aria-hidden="true"></aside>
+
+<dialog id="dlgLink">
+  <form method="dialog" id="fLink">
+    <h3>Agregar links de tiendas</h3>
+    <p class="note">Pega uno o varios links de páginas de producto, uno por línea. Funciona con la mayoría de las tiendas y con publicaciones de Mercado Libre.</p>
+    <div class="grid">
+      <label class="full">Links (uno por línea)<textarea name="url" rows="6" placeholder="https://www.todotoner.cl/…&#10;https://articulo.mercadolibre.cl/…"></textarea></label>
+      <label class="full">¿Qué modelo es?<select name="modelo" id="selModelo"></select></label>
+    </div>
+    <div class="result" id="linkRes"></div>
+    <div class="row-end" style="margin-top:12px"><span></span><span><button class="btn ghost" value="cancel" formnovalidate>Cerrar</button> <button class="btn primary" id="bLinkOk" type="button">Agregar y leer precio</button></span></div>
+  </form>
+</dialog>
+
+<dialog id="dlg">
+  <form method="dialog" id="fAj">
+    <div class="row-end"><h3>Ajustes</h3><button class="btn ghost sm" value="cancel" formnovalidate>Cerrar</button></div>
+    <div class="tabs" role="tablist">
+      <button type="button" role="tab" data-tab="ml" aria-selected="true">Mercado Libre</button>
+      <button type="button" role="tab" data-tab="mod" aria-selected="false">Modelos</button>
+      <button type="button" role="tab" data-tab="al" aria-selected="false">Alertas</button>
+      <button type="button" role="tab" data-tab="links" aria-selected="false">Mis links</button>
+    </div>
+
+    <div class="pane on" data-pane="ml">
+      <p class="note" id="mlEstado"></p>
+      <ol class="steps">
+        <li>Entra a <a href="https://developers.mercadolibre.cl/devcenter" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700">developers.mercadolibre.cl</a> con tu cuenta de Mercado Libre y crea una aplicación (es gratis). Como <b>URL de redirección</b> pon <code>https://www.google.com/</code>.</li>
+        <li>Copia el <b>App ID</b> y la <b>Clave secreta</b> aquí y guarda.
+          <div class="grid" style="margin:8px 0 0">
+            <label>App ID<input name="client_id" autocomplete="off"></label>
+            <label>Clave secreta<input name="client_secret" type="password" autocomplete="off" placeholder="(se guarda en tu PC)"></label>
+            <label class="full">URL de redirección<input name="redirect_uri" value="https://www.google.com/"></label>
+          </div>
+          <button class="btn sm" type="button" id="bMlGuardar" style="margin-top:8px">Guardar credenciales</button>
+        </li>
+        <li>Presiona <button class="btn sm" type="button" id="bMlAutorizar">Autorizar en Mercado Libre</button>. Acepta, y cuando te lleve a Google, copia la dirección completa de la barra (contiene <code>code=TG-…</code>) y pégala aquí:
+          <div class="grid" style="margin:8px 0 0"><label class="full">Dirección o código<input name="codigo" placeholder="https://www.google.com/?code=TG-…"></label></div>
+          <button class="btn primary sm" type="button" id="bMlCodigo">Conectar</button>
+        </li>
+      </ol>
+      <div class="row-end"><label class="chk"><input type="checkbox" name="ml_activo"> Buscar en Mercado Libre</label><button class="btn sm" type="button" id="bMlProbar">Probar conexión</button></div>
+      <div class="result" id="mlRes"></div>
+    </div>
+
+    <div class="pane" data-pane="mod">
+      <p class="note">Cada modelo se busca en Mercado Libre con el texto de búsqueda. Una publicación cuenta si su título tiene <b>todas</b> las palabras obligatorias, <b>ninguna</b> excluida y cuesta al menos el precio mínimo (filtra repuestos y accesorios). El objetivo es opcional: si un precio confirmado queda bajo él, te avisa.</p>
+      <div id="modList" style="margin-top:12px"></div>
+      <button class="btn sm" type="button" id="bModAdd">+ Agregar modelo</button>
+    </div>
+
+    <div class="pane" data-pane="al">
+      <div class="grid">
+        <label>Alertar si una publicación baja (%)<input type="number" name="umbral" min="1" max="90"></label>
+        <label>Publicaciones favoritas: baja de (%)<input type="number" name="umbral_fav" min="1" max="90"></label>
+        <label class="chk" style="flex-direction:row"><input type="checkbox" name="alerta_minimo"> Avisar cuando un modelo marque nuevo mínimo</label>
+        <label class="chk" style="flex-direction:row"><input type="checkbox" name="alerta_nueva"> Avisar si aparece una publicación más barata que la mejor</label>
+        <label>Revisar cada (minutos)<input type="number" name="intervalo_min" min="10"></label>
+        <label>Páginas de Mercado Libre por modelo<input type="number" name="ml_paginas" min="1" max="6"></label>
+        <label class="full">Tema de ntfy para el celular<input name="ntfy_tema" placeholder="ej. zv-impresoras-7q4m"></label>
+        <label>Evento (opcional)<input name="ev_nombre" placeholder="CyberDay"></label>
+        <label>Empieza<input type="datetime-local" name="ev_inicio"></label>
+        <label>Detener seguimiento el (vacío = nunca)<input type="datetime-local" name="fin"></label>
+      </div>
+      <div class="note" id="vendOcultos"></div>
+      <div class="row-end" style="margin-top:12px"><button class="btn sm" type="button" id="bProbar">Enviar alerta de prueba</button></div>
+    </div>
+
+    <div class="pane" data-pane="links"><div id="linksList" style="margin-top:12px"></div></div>
+
+    <div class="row-end" style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px"><span class="note">Se guarda en tu computador.</span><button class="btn primary" type="button" id="bGuardar">Guardar ajustes</button></div>
+  </form>
+</dialog>
+
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+let D = null, SEL = null, CHART = null;
+const F = {modelo:null, fuente:"todas", q:"", off:false, ocultas:false, orden:"precio"};
+const ICON = '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 8h18M8 8v4h8V8M8 17h8"/></svg>';
+const clp = n => n == null ? "—" : "$" + Math.round(n).toLocaleString("es-CL");
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const hora = iso => iso ? new Date(iso).toLocaleTimeString("es-CL",{hour:"2-digit",minute:"2-digit"}) : "—";
+const hace = iso => { if(!iso) return ""; const m = Math.round((Date.now()-new Date(iso))/6e4); return m < 1 ? "recién" : m < 60 ? `hace ${m} min` : m < 1440 ? `hace ${Math.round(m/60)} h` : `hace ${Math.round(m/1440)} d`; };
+const modelo = id => (D.config.modelos || []).find(m => m.id === id) || {nombre:"Sin modelo"};
+const baja = p => p.ref && p.ultimo ? (p.ref - p.ultimo) / p.ref * 100 : 0;
+const vigente = p => p.confirmado && p.disponible && p.ultimo;
+const vendedorOculto = p => (D.config.vendedores_ocultos || []).includes(p.vendedor);
+const img = p => p.img ? `<img src="${esc(p.img)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML='<span class=ph>${ICON.replace(/"/g,"&quot;")}</span>'">` : `<span class="ph">${ICON}</span>`;
+async function api(path, body){ const r = await fetch(path, body ? {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body)} : {}); if(!r.ok) throw new Error("HTTP " + r.status); return r.json(); }
+function toast(t){ const el = $("#toast"); el.textContent = t; el.classList.add("show"); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove("show"), 2800); }
+function tema(t){ document.documentElement.dataset.theme = t; try{ localStorage.setItem("tema", t); }catch(e){} }
+try{ tema(localStorage.getItem("tema") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light")); }catch(e){ tema("light"); }
+$("#bTema").onclick = () => tema(document.documentElement.dataset.theme === "dark" ? "light" : "dark");
+
+async function cargar(){
+  try{ D = await api("/api/estado"); render(); avisar(); }
+  catch(e){
+    const l = $("#live"); l.className = "live down"; l.querySelector(".t").textContent = "Motor desconectado";
+    if(!D){ const b = $("#banner"); b.className = "banner warn"; b.style.display = "block";
+      b.innerHTML = location.protocol === "file:" || location.port !== "8766"
+        ? "Abriste el archivo directamente. Ejecuta <b>iniciar_capabaja.bat</b>, deja abierta la ventana negra, y el panel se abrirá en <b>http://localhost:8766</b>."
+        : "El motor no responde. Revisa que la ventana negra de <b>iniciar_capabaja.bat</b> siga abierta."; }
+  }
+}
+
+function render(){
+  const P = D.productos, est = D.modelos_estado || {};
+  const l = $("#live"); l.className = "live" + (D.revisando ? " busy" : D.detenido ? " down" : "");
+  l.querySelector(".t").textContent = D.revisando ? "Revisando…" : D.detenido ? "Detenido · ver Ajustes" : D.ultima ? `En vivo · revisado ${hora(D.ultima)}` : "Primera revisión en curso…";
+  $("#phase").style.display = D.revisando ? "flex" : "none"; $("#phaseText").textContent = D.fase || "Revisando";
+  $("#footInfo").textContent = D.inicio ? `Seguimiento desde ${new Date(D.inicio).toLocaleDateString("es-CL",{day:"numeric",month:"short"})} · próxima revisión ${D.proxima ? hora(D.proxima) : "detenida"}` : "";
+  // evento
+  const ev = D.config.evento || {};
+  if(ev.nombre && ev.inicio){ const d = Math.ceil((new Date(ev.inicio) - Date.now()) / 864e5);
+    $("#evento").innerHTML = d > 0 ? `${esc(ev.nombre)} en<b>${d} ${d === 1 ? "día" : "días"}</b>` : `${esc(ev.nombre)}<b>${d > -4 ? "en curso" : "terminó"}</b>`; }
+  else $("#evento").innerHTML = "";
+  // banner
+  const b = $("#banner");
+  if(D.ml_estado === "requiere_acceso" && D.config.ml_activo){ b.className = "banner info"; b.style.display = "block";
+    b.innerHTML = 'Mercado Libre pide autorizar el acceso antes de buscar. Son 3 pasos, una sola vez. <button class="btn sm" id="bIrMl">Conectar Mercado Libre</button>'; }
+  else if(D.detenido){ b.className = "banner warn"; b.style.display = "block"; b.textContent = "El seguimiento está detenido porque pasó la fecha límite. Cámbiala en Ajustes → Alertas."; }
+  else if(D.error){ b.className = "banner warn"; b.style.display = "block"; b.textContent = "La última revisión tuvo problemas: " + D.error; }
+  else b.style.display = "none";
+  // stats
+  const viv = P.filter(p => vigente(p) && !p.oculto && !vendedorOculto(p));
+  const conPrecio = D.config.modelos.filter(m => est[m.id] && est[m.id].mejor);
+  $("#stPub").textContent = viv.length; $("#stMod").textContent = `${conPrecio.length}/${D.config.modelos.length}`;
+  $("#stMin").textContent = conPrecio.filter(m => est[m.id].mejor <= est[m.id].min).length;
+  $("#stAl").textContent = (D.alertas || []).length;
+  // modelos
+  $("#models").innerHTML = D.config.modelos.map(m => {
+    const e = est[m.id] || {}, mejor = e.mejor_pid && P.find(p => p.id === e.mejor_pid);
+    const enMin = e.mejor && e.min && e.mejor <= e.min;
+    const sobre = e.mejor && e.min ? (e.mejor - e.min) / e.min * 100 : 0;
+    const obj = m.objetivo && e.mejor && e.mejor <= m.objetivo;
+    return `<button class="model" data-mod="${m.id}" aria-pressed="${F.modelo === m.id}">
+      <span class="mn">${esc(m.nombre)}</span>
+      <span class="mp ${e.mejor ? "" : "none"}">${e.mejor ? clp(e.mejor) : "Sin publicaciones vigentes"}</span>
+      <span class="ms">${mejor ? esc(mejor.vendedor || mejor.tienda || mejor.fuente) : "&nbsp;"}</span>
+      <span class="row"><span class="sub">${e.n || 0} publicaciones${e.min ? " · mín " + clp(e.min) : ""}</span>
+        ${obj ? '<span class="tag top">Bajo objetivo</span>' : enMin ? '<span class="tag good">En su mínimo</span>' : e.mejor ? `<span class="tag normal">+${sobre.toFixed(0)}% sobre mín</span>` : ""}</span>
+      ${spark((e.hist || []).map(x => x[1]))}</button>`; }).join("");
+  // actividad
+  const al = (D.alertas || []).slice().reverse();
+  $("#feedCount").textContent = al.length ? `${al.length} alertas` : "";
+  $("#feed").innerHTML = al.length ? al.map(a => `<div class="feed-item" data-id="${esc(a.pid || "")}"><div class="feed-dot">↓</div>
+    <div><b>${esc(a.titulo)}</b><span>${esc(a.msg.split("\n").slice(-1)[0])}</span></div><time>${hace(a.ts)}</time></div>`).join("")
+    : '<div class="empty" style="border:0">Aquí aparecerá cada alerta. También llegan al celular si configuras ntfy en Ajustes → Alertas.</div>';
+  // lista
+  $$("#fuente button").forEach(x => x.setAttribute("aria-pressed", x.dataset.f === F.fuente));
+  const q = F.q.trim().toLowerCase();
+  const rows = P.filter(p => (!F.modelo || p.modelo === F.modelo)
+    && (F.fuente === "todas" || (F.fuente === "fav" ? p.fav : p.fuente === F.fuente))
+    && (!q || `${p.titulo} ${p.vendedor || ""} ${p.tienda || ""}`.toLowerCase().includes(q))
+    && (F.off || vigente(p) || p.fuente === "Tienda")
+    && (F.ocultas || (!p.oculto && !vendedorOculto(p))));
+  const ord = {precio:(a,b) => (a.ultimo || 9e12) - (b.ultimo || 9e12), baja:(a,b) => baja(b) - baja(a), modelo:(a,b) => modelo(a.modelo).nombre.localeCompare(modelo(b.modelo).nombre) || (a.ultimo || 9e12) - (b.ultimo || 9e12)}[F.orden];
+  rows.sort((a,b) => (vigente(b) - vigente(a)) || (b.fav - a.fav) || ord(a,b));
+  $("#cuenta").textContent = F.modelo ? `${modelo(F.modelo).nombre} · ${rows.length}` : `${rows.length} publicaciones`;
+  $("#lista").innerHTML = rows.length ? `<div class="tablebox"><table><thead><tr><th style="width:40px"></th><th>Publicación</th><th>Modelo</th><th class="num">Precio</th><th class="num">Variación</th><th class="num">Mínimo visto</th><th>Tendencia</th></tr></thead><tbody>${rows.map(fila).join("")}</tbody></table></div>`
+    : `<div class="empty">${P.length ? "Nada coincide con los filtros." : D.ultima ? "No hay publicaciones todavía. Conecta Mercado Libre o agrega links de tiendas." : "Haciendo la primera revisión…"}</div>`;
+  if(SEL) abrir(SEL, false);
+}
+
+function fila(p){
+  const v = baja(p), ok = vigente(p);
+  const est = !p.confirmado && p.fuente === "Tienda" && p.motivo ? `<span class="tag hot">${esc(p.motivo)}</span>` : !ok && p.motivo ? `<span class="tag normal">${esc(p.motivo)}</span>` : "";
+  return `<tr data-id="${esc(p.id)}" class="${p.fav ? "isfav" : ""} ${ok ? "" : "off"}">
+    <td><button class="star ${p.fav ? "on" : ""}" data-fav="${esc(p.id)}" aria-label="Favorita">★</button></td>
+    <td><div class="prod"><div class="pimg">${img(p)}</div><div><div class="pname">${esc(p.titulo)}</div>
+      <div class="pmeta"><span class="tag ${p.fuente === "Mercado Libre" ? "ml" : "st"}">${p.fuente === "Mercado Libre" ? "ML" : "Tienda"}</span> ${esc(p.vendedor || p.tienda || "")} ${est}</div></div></div></td>
+    <td><span class="sub msub">${esc(modelo(p.modelo).nombre)}</span></td>
+    <td class="num">${ok ? `<span class="price">${clp(p.ultimo)}</span>` : '<span class="sub">—</span>'}${p.normal && p.normal > p.ultimo ? `<div class="sub" style="text-decoration:line-through">${clp(p.normal)}</div>` : ""}</td>
+    <td class="num"><span class="delta ${v > .5 ? "d" : v < -.5 ? "u" : "z"}">${v > .5 ? "−" + v.toFixed(1) : v < -.5 ? "+" + (-v).toFixed(1) : "0"}%</span></td>
+    <td class="num">${clp(p.min)}</td><td>${spark(p.spark || [])}</td></tr>`;
+}
+function spark(pts){
+  if(!pts || pts.length < 2) return '<span class="sub">—</span>';
+  pts = pts.slice(-30); const mn = Math.min(...pts), mx = Math.max(...pts), W = 100, H = 28;
+  const xy = pts.map((v,i) => `${(i/(pts.length-1)*W).toFixed(1)},${(mx === mn ? H/2 : H-3-(v-mn)/(mx-mn)*(H-6)).toFixed(1)}`).join(" ");
+  const col = pts.at(-1) < pts[0] ? "var(--drop)" : pts.at(-1) > pts[0] ? "var(--hot)" : "var(--muted)";
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><polyline fill="none" stroke="${col}" stroke-width="2" stroke-linejoin="round" points="${xy}"/></svg>`;
+}
+
+/* ---------- detalle ---------- */
+function grafico(h, ref){
+  const pts = (h || []).map(([t,v]) => [+new Date(t), v]);
+  if(pts.length < 2) return '<p class="note">Hay un solo registro por ahora; el gráfico se completa con las próximas revisiones.</p>';
+  const W = 552, H = 220, L = 64, R = 12, T = 14, B = 30, t0 = pts[0][0], t1 = Math.max(pts.at(-1)[0], Date.now());
+  const vals = pts.map(x => x[1]).concat(ref ? [ref] : []), mn = Math.min(...vals) * .97, mx = Math.max(...vals) * 1.03;
+  const X = t => L + (t - t0) / ((t1 - t0) || 1) * (W - L - R), Y = v => T + (mx - v) / (mx - mn) * (H - T - B);
+  const d = pts.map((x,i) => i ? `H${X(x[0]).toFixed(1)}V${Y(x[1]).toFixed(1)}` : `M${X(x[0]).toFixed(1)},${Y(x[1]).toFixed(1)}`).join("") + `H${X(t1).toFixed(1)}`;
+  const f = t => new Date(t).toLocaleDateString("es-CL",{day:"2-digit",month:"short"});
+  CHART = {W, H, L, R, T, B, X, Y, t0, t1, pts};
+  return `<div class="chartwrap"><svg class="chart" id="chartsvg" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Historial de precio">
+    ${[mn,(mn+mx)/2,mx].map(v => `<line x1="${L}" x2="${W-R}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${Y(v)+4}" text-anchor="end">${clp(v)}</text>`).join("")}
+    ${ref ? `<line x1="${L}" x2="${W-R}" y1="${Y(ref)}" y2="${Y(ref)}" stroke="var(--fav)" stroke-dasharray="5 4"/>` : ""}
+    <path d="${d}" fill="none" stroke="var(--accent)" stroke-width="2.6"/>
+    <circle cx="${X(t1)}" cy="${Y(pts.at(-1)[1])}" r="5" fill="var(--accent)" stroke="var(--surface)" stroke-width="2"/>
+    <text x="${L}" y="${H-8}">${f(t0)}</text><text x="${W-R}" y="${H-8}" text-anchor="end">${f(t1)}</text>
+    <g id="hov" style="display:none"><line id="hovL" y1="${T}" y2="${H-B}" stroke="var(--ink)" stroke-dasharray="3 3" opacity=".5"/><circle id="hovC" r="5" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5"/></g>
+  </svg><div class="tip" id="tip"></div></div>
+  <div class="note" style="margin-top:6px">${ref ? '<span style="color:var(--fav)">- - -</span> primer precio registrado · ' : ""}pasa el mouse para ver fechas y precios</div>`;
+}
+function activarGrafico(){
+  const svg = $("#chartsvg"); if(!svg || !CHART) return; const C = CHART, tip = $("#tip");
+  const fx = t => new Date(t).toLocaleString("es-CL",{weekday:"short",day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+  svg.addEventListener("pointermove", ev => {
+    const r = svg.getBoundingClientRect(), x = Math.min(C.W - C.R, Math.max(C.L, (ev.clientX - r.left) * C.W / r.width));
+    const t = C.t0 + (x - C.L) / (C.W - C.L - C.R) * ((C.t1 - C.t0) || 1);
+    let i = 0; while(i + 1 < C.pts.length && C.pts[i+1][0] <= t) i++;
+    const [pt, v] = C.pts[i], sig = C.pts[i+1];
+    $("#hov").style.display = ""; $("#hovL").setAttribute("x1", x); $("#hovL").setAttribute("x2", x); $("#hovC").setAttribute("cx", x); $("#hovC").setAttribute("cy", C.Y(v));
+    tip.innerHTML = `<span style="opacity:.75">${fx(pt)}${sig ? " → " + fx(sig[0]) : " → ahora"}</span><b>${clp(v)}</b>`;
+    tip.style.left = Math.min(r.width - 110, Math.max(110, x / C.W * r.width)) + "px"; tip.style.top = Math.max(56, C.Y(v) / C.H * r.height) + "px"; tip.classList.add("on");
+  });
+  svg.addEventListener("pointerleave", () => { $("#hov").style.display = "none"; tip.classList.remove("on"); });
+}
+async function abrir(id, cargarHist = true){
+  const p = D.productos.find(x => x.id === id); if(!p) return; SEL = id;
+  const dr = $("#drawer"), firma = [id, p.ultimo, p.n_hist, p.fav, p.oculto, p.disponible, p.verificado].join("|");
+  if(!cargarHist && dr.dataset.firma === firma) return; dr.dataset.firma = firma;
+  let hist = abrir.cache?.[id];
+  if(cargarHist || !hist){ try{ const r = await api("/api/producto?id=" + encodeURIComponent(id)); hist = r.producto?.hist || []; (abrir.cache ||= {})[id] = hist; }catch(e){ hist = []; } }
+  if(SEL !== id) return;
+  const e = (D.modelos_estado || {})[p.modelo] || {}, v = baja(p), ok = vigente(p);
+  const vsMejor = ok && e.mejor ? (p.ultimo - e.mejor) / e.mejor * 100 : null;
+  dr.innerHTML = `<button class="dclose" id="cerrar" aria-label="Cerrar">×</button>
+    <div class="dhead"><div class="dimg">${img(p)}</div><div>
+      <div class="pmeta">${esc(modelo(p.modelo).nombre)} · ${esc(p.fuente)}</div><h3>${esc(p.titulo)}</h3>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm ${p.fav ? "primary" : ""}" data-fav="${esc(p.id)}">${p.fav ? "★ Favorita" : "☆ Favorita"}</button>
+        <a class="btn sm" href="${esc(p.url)}" target="_blank" rel="noopener">Abrir publicación</a>
+        <a class="btn sm" href="https://knasta.cl/results?q=${encodeURIComponent(modelo(p.modelo).nombre)}" target="_blank" rel="noopener">Ver en Knasta</a>
+      </div></div></div>
+    <div class="dbody">
+      <p class="note" style="margin-top:16px">${p.confirmado ? (ok ? `✓ Precio confirmado en la ficha ${hace(p.verificado)}${p.via ? " (" + esc(p.via) + ")" : ""}.` : `No cuenta como vigente: <b>${esc(p.motivo || "sin stock")}</b>.`) : `No se pudo leer: <b>${esc(p.motivo || "pendiente")}</b>.`}
+        ${p.vendedor ? ` Vendedor: <b>${esc(p.vendedor)}</b>.` : ""}</p>
+      <div class="stats">
+        <div class="stat"><span>Precio actual</span><b>${ok ? clp(p.ultimo) : "—"}</b></div>
+        <div class="stat"><span>Primer precio</span><b>${clp(p.ref)}</b></div>
+        <div class="stat"><span>Variación</span><b style="color:${v > .5 ? "var(--drop)" : v < -.5 ? "var(--hot)" : "inherit"}">${v > 0 ? "−" : "+"}${Math.abs(v).toFixed(1)}%</b></div>
+        <div class="stat"><span>vs mejor del modelo</span><b>${vsMejor == null ? "—" : vsMejor <= .5 ? "Es la mejor" : "+" + vsMejor.toFixed(0) + "%"}</b></div>
+      </div>
+      <h4>Historial de esta publicación</h4>${grafico(hist, p.ref)}
+      <h4>Opciones</h4>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn sm" data-ocultar="${esc(p.id)}" data-on="${p.oculto ? 0 : 1}">${p.oculto ? "Mostrar esta publicación" : "Ocultar esta publicación"}</button>
+        ${p.vendedor && p.fuente === "Mercado Libre" ? `<button class="btn sm" data-vend="${esc(p.vendedor)}" data-on="${vendedorOculto(p) ? 0 : 1}">${vendedorOculto(p) ? "Volver a mostrar a " : "Ocultar todo de "}${esc(p.vendedor)}</button>` : ""}
+        ${p.fuente === "Tienda" ? `<button class="btn sm" data-quitar="${esc(p.id)}">Quitar link</button>` : ""}
+      </div>
+      <p class="note" style="margin-top:10px">Lo oculto no aparece en la lista ni genera alertas, y no cuenta para el mejor precio del modelo.</p>
+    </div>`;
+  dr.classList.add("open"); dr.setAttribute("aria-hidden","false"); $("#scrim").classList.add("on");
+  activarGrafico();
+}
+function cerrar(){ SEL = null; $("#drawer").classList.remove("open"); $("#drawer").setAttribute("aria-hidden","true"); $("#scrim").classList.remove("on"); }
+
+/* ---------- avisos ---------- */
+function avisar(){
+  const al = D.alertas || [], maxId = al.length ? Math.max(...al.map(a => a.id)) : 0;
+  let last, vistas; try{ last = localStorage.getItem("cb_ultima"); vistas = +(localStorage.getItem("cb_vistas") ?? maxId); }catch(e){ return; }
+  if(last === null){ try{ localStorage.setItem("cb_ultima", maxId); }catch(e){} return; }
+  al.filter(a => a.id > +last).forEach(a => { toast(a.titulo);
+    if("Notification" in window && Notification.permission === "granted"){ const n = new Notification(a.titulo, {body:a.msg, tag:"cb-" + a.id}); n.onclick = () => { window.focus(); if(a.pid) abrir(a.pid); }; } });
+  const pend = al.filter(a => a.id > vistas).length, bd = $("#badge"); bd.style.display = pend ? "grid" : "none"; bd.textContent = pend;
+  try{ localStorage.setItem("cb_ultima", maxId); }catch(e){}
+}
+
+/* ---------- eventos ---------- */
+document.addEventListener("click", async e => {
+  const t = e.target;
+  const fav = t.closest("[data-fav]"); if(fav){ e.stopPropagation(); const p = D.productos.find(x => x.id === fav.dataset.fav); p.fav = !p.fav; render(); await api("/api/favorito", {id:p.id, on:p.fav}); return; }
+  const oc = t.closest("[data-ocultar]"); if(oc){ await api("/api/ocultar", {id:oc.dataset.ocultar, on:oc.dataset.on === "1"}); toast(oc.dataset.on === "1" ? "Publicación oculta" : "Publicación visible"); $("#drawer").dataset.firma = ""; await cargar(); return; }
+  const vd = t.closest("[data-vend]"); if(vd){ await api("/api/vendedor_oculto", {vendedor:vd.dataset.vend, on:vd.dataset.on === "1"}); toast("Listo"); $("#drawer").dataset.firma = ""; await cargar(); return; }
+  const qt = t.closest("[data-quitar]"); if(qt){ await api("/api/links/quitar", {id:qt.dataset.quitar}); cerrar(); toast("Link quitado"); await cargar(); if($("#dlg").open) pintarLinks(); return; }
+  const m = t.closest("[data-mod]"); if(m){ F.modelo = F.modelo === m.dataset.mod ? null : m.dataset.mod; render(); return; }
+  const f = t.closest("[data-f]"); if(f){ F.fuente = f.dataset.f; render(); return; }
+  if(t.closest("#bIrMl")){ abrirAjustes("ml"); return; }
+  if(t.closest("#cerrar") || t.id === "scrim"){ cerrar(); return; }
+  const row = t.closest("[data-id]"); if(row && row.dataset.id && !t.closest("a")) abrir(row.dataset.id);
+});
+document.addEventListener("keydown", e => { if(e.key === "Escape") cerrar(); });
+$("#q").addEventListener("input", e => { F.q = e.target.value; render(); });
+$("#verOff").addEventListener("change", e => { F.off = e.target.checked; render(); });
+$("#verOcultas").addEventListener("change", e => { F.ocultas = e.target.checked; render(); });
+$("#orden").addEventListener("change", e => { F.orden = e.target.value; render(); });
+$("#bRevisar").onclick = async () => { await api("/api/revisar", {}); toast("Revisión iniciada"); setTimeout(cargar, 1200); };
+$("#bAvisos").onclick = async () => {
+  const al = D?.alertas || []; try{ localStorage.setItem("cb_vistas", al.length ? Math.max(...al.map(a => a.id)) : 0); }catch(e){}
+  $("#badge").style.display = "none"; $("#feed").scrollIntoView({behavior:"smooth", block:"center"});
+  if("Notification" in window && Notification.permission === "default"){ const r = await Notification.requestPermission(); toast(r === "granted" ? "Avisos del navegador activados" : "Avisos bloqueados en el navegador"); }
+};
+
+/* agregar link */
+$("#bLink").onclick = () => { $("#selModelo").innerHTML = '<option value="auto">Detectar por el título</option>' + D.config.modelos.map(m => `<option value="${m.id}" ${m.id === F.modelo ? "selected" : ""}>${esc(m.nombre)}</option>`).join(""); $("#linkRes").className = "result"; $("#fLink").url.value = ""; $("#dlgLink").showModal(); };
+$("#bLinkOk").onclick = async () => {
+  const f = $("#fLink"), res = $("#linkRes"), b = $("#bLinkOk");
+  const urls = [...new Set(f.url.value.split(/[\s,]+/).map(u => u.trim()).filter(u => /^https?:\/\//.test(u)))];
+  if(!urls.length){ f.url.focus(); return; }
+  b.disabled = true; res.className = "result ok"; const filas = []; const pendientes = [];
+  for(const [i, u] of urls.entries()){
+    b.textContent = `Leyendo ${i + 1} de ${urls.length}…`;
+    try{
+      const r = await api("/api/links", {url:u, modelo:f.modelo.value}), L = r.lectura || {};
+      const corto = esc((L.titulo || u).slice(0, 70));
+      if(r.repetido) filas.push(`• Ya estaba: ${esc(u.slice(0, 70))}`);
+      else if(!r.ok){ filas.push(`<span style="color:var(--hot)">✕ ${corto}: ${esc(r.error)}</span>`); pendientes.push(u); }
+      else if(L.ok) filas.push(`✓ ${clp(L.precio)} · ${corto}${L.disponible ? "" : " (sin stock)"} → ${esc(modelo(r.modelo).nombre)}`);
+      else filas.push(`<span style="color:var(--hot)">! Agregado sin precio: ${corto} (${esc(L.motivo)})</span>`);
+    }catch(e){ filas.push(`<span style="color:var(--hot)">✕ ${esc(u.slice(0, 70))}: sin respuesta del motor</span>`); pendientes.push(u); }
+    res.innerHTML = filas.join("<br>");
+  }
+  f.url.value = pendientes.join("\n");
+  if(pendientes.length) res.innerHTML += "<br><b>Los que quedaron en el cuadro no se agregaron: elige su modelo a mano y vuelve a presionar.</b>";
+  b.disabled = false; b.textContent = "Agregar y leer precio"; cargar();
+};
+
+/* ajustes */
+function abrirAjustes(tab = "ml"){
+  const c = D.config, f = $("#fAj"), mc = D.ml_config || {};
+  f.client_id.value = mc.client_id || ""; f.client_secret.value = ""; f.redirect_uri.value = mc.redirect_uri || "https://www.google.com/"; f.codigo.value = "";
+  f.ml_activo.checked = !!c.ml_activo; f.umbral.value = c.umbral; f.umbral_fav.value = c.umbral_fav; f.alerta_minimo.checked = !!c.alerta_minimo; f.alerta_nueva.checked = !!c.alerta_nueva;
+  f.intervalo_min.value = c.intervalo_min; f.ml_paginas.value = c.ml_paginas; f.ntfy_tema.value = c.ntfy_tema || ""; f.fin.value = (c.fin || "").slice(0,16);
+  f.ev_nombre.value = (c.evento || {}).nombre || ""; f.ev_inicio.value = ((c.evento || {}).inicio || "").slice(0,16);
+  $("#mlEstado").innerHTML = mc.conectado ? "✓ Mercado Libre está <b>conectado</b>. El acceso se renueva solo." : D.ml_estado === "ok" ? "✓ Mercado Libre responde sin autorización por ahora. Si en algún momento pide acceso, sigue estos pasos." : "Mercado Libre exige autorizar el acceso a su API. Se hace una sola vez:";
+  $("#mlRes").className = "result";
+  $("#vendOcultos").innerHTML = (c.vendedores_ocultos || []).length ? "Vendedores ocultos: " + c.vendedores_ocultos.map(v => `<button class="btn sm" type="button" data-vend="${esc(v)}" data-on="0">${esc(v)} ✕</button>`).join(" ") : "";
+  pintarModelos(c.modelos); pintarLinks(); tabAj(tab); $("#dlg").showModal();
+}
+function tabAj(t){ $$(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t)); $$(".pane").forEach(p => p.classList.toggle("on", p.dataset.pane === t)); }
+$$(".tabs button").forEach(b => b.onclick = () => tabAj(b.dataset.tab));
+$("#bAjustes").onclick = () => abrirAjustes();
+function pintarModelos(ms){
+  $("#modList").innerHTML = ms.map((m,i) => `<div class="mrow" data-i="${i}" data-id="${esc(m.id || "")}">
+    <label>Nombre<input data-k="nombre" value="${esc(m.nombre)}"></label>
+    <label>Búsqueda en ML<input data-k="busqueda" value="${esc(m.busqueda || "")}"></label>
+    <label>Precio mínimo válido<input data-k="precio_min" type="number" step="10000" value="${m.precio_min || ""}"></label>
+    <label>Objetivo (opcional)<input data-k="objetivo" type="number" step="10000" value="${m.objetivo || ""}" placeholder="sin objetivo"></label>
+    <button class="btn sm ghost" type="button" data-delmod="${i}" title="Quitar modelo">✕</button>
+    <label class="wide">Palabras obligatorias (coma)<input data-k="incluye" value="${esc((m.incluye || []).join(", "))}"></label>
+    <label style="grid-column:3/6">Palabras excluidas (coma)<input data-k="excluye" value="${esc((m.excluye || []).join(", "))}"></label></div>`).join("");
+}
+function leerModelos(){ return $$("#modList .mrow").map(r => { const g = k => r.querySelector(`[data-k=${k}]`).value.trim();
+  return {id:r.dataset.id || null, nombre:g("nombre"), busqueda:g("busqueda"), precio_min:+g("precio_min") || 0, objetivo:g("objetivo") ? +g("objetivo") : null,
+    incluye:g("incluye").split(",").map(s => s.trim()).filter(Boolean), excluye:g("excluye").split(",").map(s => s.trim()).filter(Boolean)}; }); }
+$("#modList").addEventListener("click", e => { const d = e.target.closest("[data-delmod]"); if(!d) return; const ms = leerModelos(); ms.splice(+d.dataset.delmod, 1); pintarModelos(ms); });
+$("#bModAdd").onclick = () => { const ms = leerModelos(); ms.push({nombre:"", busqueda:"", incluye:[], excluye:[], precio_min:200000}); pintarModelos(ms); $("#modList .mrow:last-child input").focus(); };
+function pintarLinks(){
+  const ls = D.links || [];
+  $("#linksList").innerHTML = ls.length ? ls.map(L => { const p = D.productos.find(x => x.id === L.id) || {};
+    return `<div class="row-end" style="padding:10px 0;border-bottom:1px solid var(--line)"><div style="min-width:0;flex:1"><div class="pname">${esc(p.titulo || L.url)}</div>
+      <div class="pmeta">${esc(modelo(L.modelo).nombre)} · ${p.confirmado ? (vigente(p) ? clp(p.ultimo) : esc(p.motivo || "sin stock")) : esc(p.motivo || "pendiente de lectura")}</div></div>
+      <button class="btn sm" type="button" data-quitar="${esc(L.id)}">Quitar</button></div>`; }).join("")
+    : '<p class="note">Aún no agregas links. Usa “+ Agregar link” en la barra superior.</p>';
+}
+$("#bMlGuardar").onclick = async () => { const f = $("#fAj"), res = $("#mlRes");
+  if(!f.client_id.value.trim() || !f.client_secret.value.trim()){ res.className = "result err"; res.textContent = "Completa el App ID y la clave secreta."; return; }
+  const r = await api("/api/ml/credenciales", {client_id:f.client_id.value, client_secret:f.client_secret.value, redirect_uri:f.redirect_uri.value});
+  res.className = "result ok"; res.textContent = r.conectado ? "Credenciales guardadas y acceso concedido. Ya puedes probar la conexión." : "Credenciales guardadas. Sigue con el paso 3 (autorizar).";
+  await cargar(); };
+$("#bMlAutorizar").onclick = async () => { const r = await api("/api/ml/url_autorizar"), res = $("#mlRes");
+  if(!r.ok){ res.className = "result err"; res.textContent = r.error; return; } window.open(r.url, "_blank", "noopener"); };
+$("#bMlCodigo").onclick = async () => { const f = $("#fAj"), res = $("#mlRes"); if(!f.codigo.value.trim()) return;
+  const r = await api("/api/ml/codigo", {codigo:f.codigo.value});
+  res.className = "result " + (r.ok ? "ok" : "err"); res.textContent = r.ok ? "Mercado Libre conectado. La búsqueda parte en unos segundos." : "No se pudo conectar: " + r.error + ". El código dura pocos minutos: vuelve a autorizar y pégalo de inmediato.";
+  if(r.ok){ f.codigo.value = ""; await cargar(); } };
+$("#bMlProbar").onclick = async () => { const res = $("#mlRes"); res.className = "result ok"; res.textContent = "Probando…";
+  const r = await api("/api/ml/probar"); res.className = "result " + (r.ok ? "ok" : "err");
+  res.innerHTML = r.ok ? `Funciona: ${r.total ?? "?"} resultados para “bambu lab a1 combo”.${r.ejemplo?.length ? "<br>Ej.: " + r.ejemplo.map(esc).join(" · ") : ""}` : esc(r.error); };
+$("#bProbar").onclick = async () => { await api("/api/probar", {}); toast("Alerta de prueba enviada"); setTimeout(cargar, 800); };
+$("#bGuardar").onclick = async () => {
+  const f = $("#fAj"), ms = leerModelos().filter(m => m.nombre);
+  if(ms.some(m => !m.incluye.length)){ tabAj("mod"); toast("Cada modelo necesita al menos una palabra obligatoria"); return; }
+  await api("/api/config", {ml_activo:f.ml_activo.checked, umbral:+f.umbral.value, umbral_fav:+f.umbral_fav.value, alerta_minimo:f.alerta_minimo.checked,
+    alerta_nueva:f.alerta_nueva.checked, intervalo_min:+f.intervalo_min.value, ml_paginas:+f.ml_paginas.value, ntfy_tema:f.ntfy_tema.value, fin:f.fin.value,
+    evento:{nombre:f.ev_nombre.value, inicio:f.ev_inicio.value, fin:""}, modelos:ms});
+  $("#dlg").close(); toast("Ajustes guardados"); cargar();
+};
+
+cargar(); setInterval(cargar, 15000);
+</script>
+</body>
+</html>
